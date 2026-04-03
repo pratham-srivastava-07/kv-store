@@ -1,8 +1,14 @@
 [package]
-name = "kv-store"
+name = "store-my-kv"
 version = "0.1.0"
-edition = "2024"
-default-run = "kv-store"
+edition = "2021"
+authors = ["Pratham Srivastava"]
+description = "A highly concurrent, thread-safe, TCP-based in-memory Key-Value store and CLI."
+repository = "https://github.com/pratham-srivastava-07/kv-store"
+license = "MIT"
+readme = "README.md"
+default-run = "store-my-kv"
+
 
 [dependencies]
 clap = { version = "4.6.0", features = ["derive"] }
