@@ -39,7 +39,14 @@ fn main() {
                             let _ = stream.read(&mut buf);
                         }
                         let duration = req_start.elapsed();
-                        latencies_clone.lock().unwrap().push(duration);
+                        match latencies_clone.lock() {
+                            Ok(mut some) => {
+                                some.push(duration)
+                            },
+                            Err(e) => {
+                                eprintln!("Error occured {}", e)
+                            }
+                        }
                     }
                     Err(_) => {} // Silently ignore failures to allow completion of test
                 }
@@ -49,15 +56,23 @@ fn main() {
     }
 
     for handle in handles {
-        handle.join().unwrap();
+        if let Err(e) = handle.join() {
+            eprintln!("Thread panicked: {:?}", e);
+        }
     }
 
     let elapsed = start_time.elapsed();
-    let mut recorded = latencies.lock().unwrap();
+    let mut recorded = match latencies.lock() {
+        Ok(guard) => guard,
+        Err(e) => {
+            eprintln!("Failed to lock latencies: {}", e);
+            return;
+        }
+    };
     recorded.sort();
 
     let reqs_sec = total_requests as f64 / elapsed.as_secs_f64();
-    
+
     let total_us: u128 = recorded.iter().map(|d| d.as_micros()).sum();
     let avg_latency = if recorded.len() > 0 { total_us as f64 / recorded.len() as f64 } else { 0.0 };
 
